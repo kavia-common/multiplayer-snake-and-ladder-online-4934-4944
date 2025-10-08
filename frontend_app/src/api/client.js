@@ -6,7 +6,7 @@ const API_BASE = process.env.REACT_APP_API_BASE || '';
 class APIClient {
   constructor() {
     this.token = '';
-    this.base = API_BASE.replace(/\/$/, '');
+    this.base = (API_BASE || '').replace(/\/$/, '');
   }
 
   // PUBLIC_INTERFACE
@@ -24,8 +24,14 @@ class APIClient {
     return headers;
   }
 
+  _join(path) {
+    const p = String(path || '');
+    // ensure path begins with single slash
+    return `${this.base}${p.startsWith('/') ? p : `/${p}`}`;
+  }
+
   async _req(path, options = {}) {
-    const url = `${this.base}${path}`;
+    const url = this.base ? this._join(path) : String(path || '');
     const res = await fetch(url, { ...options, headers: this._headers(options.headers || {}) });
     if (!res.ok) {
       let payload;

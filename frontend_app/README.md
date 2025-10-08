@@ -1,82 +1,74 @@
-# Lightweight React Template for KAVIA
+# Multiplayer Snake & Ladder — Frontend (React)
 
-This project provides a minimal React template with a clean, modern UI and minimal dependencies.
+This is the React frontend for the multiplayer Snake & Ladder game. It communicates with the backend via REST APIs and WebSocket.
 
-## Features
+## Environment variables
 
-- **Lightweight**: No heavy UI frameworks - uses only vanilla CSS and React
-- **Modern UI**: Clean, responsive design with KAVIA brand styling
-- **Fast**: Minimal dependencies for quick loading times
-- **Simple**: Easy to understand and modify
+Create a `.env` file (or copy from `.env.example`) at the project root:
 
-## Getting Started
+- REACT_APP_API_BASE
+  - Base URL for REST API
+  - Example: http://localhost:3001
+  - Must NOT have a trailing slash
+- REACT_APP_WS_BASE
+  - Base URL for WebSocket
+  - Example: ws://localhost:3001
+  - Must NOT have a trailing slash
 
-In the project directory, you can run:
-
-### `npm start`
-
-Runs the app in development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
-
-### `npm test`
-
-Launches the test runner in interactive watch mode.
-
-### `npm run build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-## Customization
-
-### Colors
-
-The main brand colors are defined as CSS variables in `src/App.css`:
-
-```css
-:root {
-  --kavia-orange: #E87A41;
-  --kavia-dark: #1A1A1A;
-  --text-color: #ffffff;
-  --text-secondary: rgba(255, 255, 255, 0.7);
-  --border-color: rgba(255, 255, 255, 0.1);
-}
+Example `.env`:
+```
+REACT_APP_API_BASE=http://localhost:3001
+REACT_APP_WS_BASE=ws://localhost:3001
 ```
 
-### Components
+Notes:
+- The client strips any trailing slash before composing requests.
+- CORS: Ensure the backend allows origin http://localhost:3000 during development.
 
-This template uses pure HTML/CSS components instead of a UI framework. You can find component styles in `src/App.css`. 
+## How to run (development)
 
-Common components include:
-- Buttons (`.btn`, `.btn-large`)
-- Container (`.container`)
-- Navigation (`.navbar`)
-- Typography (`.title`, `.subtitle`, `.description`)
+1) Install dependencies
+- npm install
 
-## Learn More
+2) Ensure backend is running at the address referenced by REACT_APP_API_BASE/REACT_APP_WS_BASE.
+- Default in `.env` is http://localhost:3001 and ws://localhost:3001
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+3) Start the dev server
+- npm start
+- Open http://localhost:3000
 
-### Code Splitting
+## How it wires API and WebSocket
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+- REST client: src/api/client.js
+  - Reads REACT_APP_API_BASE
+  - Removes trailing slash
+  - Attaches Authorization: Bearer <token> if a token exists (persisted in localStorage)
+- WebSocket client: src/socket/socket.js
+  - Reads REACT_APP_WS_BASE
+  - Removes trailing slash
+  - Connects to `${REACT_APP_WS_BASE}/ws?roomId=...&token=...`
+  - Emits/receives JSON payloads with { type, payload }
 
-### Analyzing the Bundle Size
+## Manual test checklist
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+- Guest login
+  - Click “Sign In”, choose “Guest”, enter a nickname (optional), continue
+  - Verify the header shows “Hi, <name>”
+- Create room
+  - On dashboard, enter room name, click Create
+  - Should navigate to /room/<id>
+- Join room
+  - From Available Rooms list, click Join on a room
+- Roll dice
+  - In a room, click “Roll Dice” when it’s your turn and see your piece move
+- Chat
+  - Send a message in the chat form; verify message appears in the list
+- Winner flow (mock)
+  - Roll until you reach 100 and verify the game reacts (local mock state)
 
-### Making a Progressive Web App
+## Troubleshooting
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+- If API/WebSocket fail to connect:
+  - Verify `.env` values (no trailing slash)
+  - Check backend CORS is set to allow http://localhost:3000
+  - Confirm backend is listening on port 3001

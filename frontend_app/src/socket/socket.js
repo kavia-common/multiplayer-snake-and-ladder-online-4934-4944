@@ -14,6 +14,9 @@ export const SocketEvents = {
 /**
  * Lightweight socket client wrapper using native WebSocket
  * Includes a mini event emitter to subscribe to events
+ *
+ * Note: Ensure backend CORS/WS is configured to accept the frontend origin,
+ * and REACT_APP_WS_BASE has no trailing slash.
  */
 class SocketClient {
   constructor() {
@@ -51,7 +54,8 @@ class SocketClient {
     /** Connect to websocket for a room; reconnects if needed */
     this.roomId = roomId || null;
     if (!WS_BASE) return; // no-op when backend ws not available
-    const urlBase = WS_BASE.replace(/\/$/, '');
+    const urlBase = String(WS_BASE || '').replace(/\/$/, '');
+    // Pass token via query string; backend can also support subprotocols/headers if needed
     const url = `${urlBase}/ws?roomId=${encodeURIComponent(roomId || '')}&token=${encodeURIComponent(this.token || '')}`;
     this.disconnect();
     try {
